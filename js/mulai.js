@@ -11,6 +11,7 @@ addEventListener("DOMContentLoaded", async () => {
     tampilPopuler();
     katalog();
   } catch (e) { dialog("Gagal memuat data", e.message); }
+  selesaikanRuteProduk();
   SIAP = true; sesi(); dispatchEvent(new Event("hashchange"));
   lanjutTrx();
 });
