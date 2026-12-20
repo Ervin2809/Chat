@@ -29,6 +29,7 @@ jobs:
         run: |
           cp -a source-website/. .
           rm -rf source-website
+          rm -f .sync-trigger
 
       - name: Commit duplicated website
         run: |
