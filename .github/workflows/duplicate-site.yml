@@ -21,9 +21,9 @@ jobs:
       - name: Clone source website from Al
         run: git clone --depth 1 https://github.com/Ervin2809/Al.git source-website
 
-      - name: Copy complete website
+      - name: Copy complete website without source Git metadata
         run: |
-          cp -a source-website/. .
+          rsync -a --exclude='.git' source-website/ ./
           rm -rf source-website
           rm -f .sync-trigger
 
