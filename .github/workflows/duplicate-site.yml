@@ -16,14 +16,10 @@ jobs:
       - name: Checkout Chat repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
 
-      - name: Checkout source website from Al
-        uses: actions/checkout@v4
-        with:
-          repository: Ervin2809/Al
-          ref: main
-          path: source-website
+      - name: Clone source website from Al
+        run: git clone --depth 1 https://github.com/Ervin2809/Al.git source-website
 
       - name: Copy complete website
         run: |
