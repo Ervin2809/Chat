@@ -25,7 +25,7 @@ jobs:
         run: |
           rsync -a --exclude='.git' source-website/ ./
           rm -rf source-website
-          rm -f .sync-trigger
+          rm -f .sync-trigger .cloudflare-deploy-trigger
 
       - name: Commit duplicated website
         run: |
