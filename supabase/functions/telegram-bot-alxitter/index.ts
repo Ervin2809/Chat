@@ -45,7 +45,7 @@ async function setState(tgId: number, chat: number, value: Record<string, unknow
   await db.from("telegram_states").upsert({ telegram_user_id: tgId, chat_id: chat, ...value, created_at: new Date().toISOString(), expires_at: new Date(Date.now()+15*60_000).toISOString() });
 }
 async function profile(userId: string) {
-  const { data, error } = await db.from("profiles").select("username,saldo,is_admin").eq("id", userId).maybeSingle();
+  const { data, error } = await db.from("profiles").select("username,saldo_alxitter,alxitter_user_id,is_admin").eq("id", userId).maybeSingle();
   if (error) throw error; return data;
 }
 async function createAccount(tgId: number, chat: number) {
@@ -125,10 +125,10 @@ async function callback(q: any) {
   }
   if (!uid) { await say(chat, "Hubungkan akun dulu lewat Login akun lama atau Buat akun.", menu); return; }
   const p = await profile(uid);
-  if (data === "account") { await say(chat, "👤 <b>" + esc(p?.username ?? "Member") + "</b>\nSaldo: Rp" + Number(p?.saldo ?? 0).toLocaleString("id-ID") + "\nRole: " + (p?.is_admin ? "Admin" : "Member")); return; }
-  if (data === "balance") { await say(chat, "💳 Saldo ALXITTER: <b>Rp" + Number(p?.saldo ?? 0).toLocaleString("id-ID") + "</b>\nIsi saldo melalui website ALXITTER.", { inline_keyboard: [[{ text: "Isi saldo QRIS", url: "https://alxitter.web.id/" }]] }); return; }
+  if (data === "account") { await say(chat, "👤 <b>" + esc(p?.username ?? "Member") + "</b>\nID: <code>" + esc(p?.alxitter_user_id ?? "-") + "</code>\nSaldo: Rp" + Number(p?.saldo_alxitter ?? 0).toLocaleString("id-ID") + "\nRole: " + (p?.is_admin ? "Admin" : "Member")); return; }
+  if (data === "balance") { await say(chat, "💳 Saldo ALXITTER: <b>Rp" + Number(p?.saldo_alxitter ?? 0).toLocaleString("id-ID") + "</b>\nIsi saldo melalui website ALXITTER.", { inline_keyboard: [[{ text: "Isi saldo QRIS", url: "https://alxitter.web.id/" }]] }); return; }
   if (data === "orders") {
-    const { data: os, error } = await db.from("orders").select("id,produk,paket,jumlah,total,cara,status,created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(10);
+    const { data: os, error } = await db.from("orders").select("id,produk,paket,jumlah,total,cara,status,created_at").eq("app", "ALXITTER").eq("user_id", uid).order("created_at", { ascending: false }).limit(10);
     if (error) throw error;
     await say(chat, !os?.length ? "Belum ada pesanan." : "📦 <b>10 pesanan terakhir</b>\n" + os.map((o: any) => "• " + esc(o.produk) + " / " + esc(o.paket) + " ×" + o.jumlah + " — Rp" + Number(o.total).toLocaleString("id-ID") + "\n  " + esc(o.status) + " · " + esc(o.cara)).join("\n"));
     return;
@@ -136,9 +136,9 @@ async function callback(q: any) {
   if (data === "admin") {
     if (!p?.is_admin) { await say(chat, "Tidak diizinkan."); return; }
     const [{ count: waiting }, { count: review }, { count: topup }] = await Promise.all([
-      db.from("orders").select("id", { count: "exact", head: true }).eq("status", "menunggu"),
+      db.from("orders").select("id", { count: "exact", head: true }).eq("app", "ALXITTER").eq("status", "menunggu"),
       db.from("orders").select("id", { count: "exact", head: true }).eq("status", "tinjau"),
-      db.from("topups").select("id", { count: "exact", head: true }).eq("status", "menunggu"),
+      db.from("topups").select("id", { count: "exact", head: true }).eq("app", "ALXITTER").eq("status", "menunggu"),
     ]);
     await say(chat, "🛠️ <b>Admin ALXITTER</b>\nPesanan menunggu: " + (waiting ?? 0) + "\nPerlu ditinjau: " + (review ?? 0) + "\nIsi saldo menunggu: " + (topup ?? 0)); return;
   }
