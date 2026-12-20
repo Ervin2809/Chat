@@ -1,0 +1,117 @@
+// ===== DATABASE (Supabase) =====
+// Kunci "publishable" memang aman ada di browser; yang melindungi data adalah RLS dan function di Supabase.
+const SB_URL = "https://ajtlmaltpzxduqzgfvum.supabase.co", SB_KUNCI = "sb_publishable_VCtPBt4n_NOgVYmhe-4bYw_E-TOQhu3";
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KUNCI, { auth: { flowType: "pkce" } }) : null;
+// Fungsi server toko: buat QRIS (Mutasiku) dan cek pesanan. Key Drip & Mutasiku hanya ada di server.
+const fn = async (rute, body) => {
+  const ss = sb ? (await sb.auth.getSession()).data.session : null;
+  const r = await fetch(SB_URL + "/functions/v1/toko/" + rute, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KUNCI, ...(ss ? { Authorization: "Bearer " + ss.access_token } : {}) }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Terjadi gangguan, coba lagi.");
+  return j;
+};
+const klien = () => { if (!sb) throw new Error("Database tidak bisa dihubungi. Cek koneksi lalu muat ulang."); return sb; };
+const PESAN = { "Invalid login credentials": "Email atau password salah.", "Email not confirmed": "Email belum dikonfirmasi. Cek kotak masuk kamu.", "User already registered": "Email sudah terdaftar." };
+const cek = ({ data, error }) => { if (error) throw new Error(PESAN[error.message] || error.message); return data; };
+const rpc = async (nama, arg) => cek(await klien().rpc(nama, arg));
+const emailSaya = async () => (await klien().auth.getSession()).data.session?.user.email;
+const balik = () => location.origin + location.pathname;
+const tanggal = t => t ? new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "";
+window.DB = {
+  // --- akun ---
+  sesi: async () => {
+    if (!sb) return null;
+    const s = cek(await sb.auth.getSession()).session;
+    if (!s) return null;
+    const p = cek(await sb.from("profiles").select("*").eq("id", s.user.id).single());
+    const o = cek(await sb.from("orders").select("total").eq("user_id", s.user.id).eq("status", "lunas"));
+    return { username: p.username, email: s.user.email, uid: p.uid, hp: p.hp, promosi_whatsapp: !!p.promosi_whatsapp, sejak: p.created_at, saldo: p.saldo, admin: p.is_admin,
+      pesanan: o.length, belanja: o.reduce((a, x) => a + x.total, 0), komisi: 0 };
+  },
+  masuk: async ({ login, password }) => {
+    if (!login.includes("@")) throw new Error("Masuk memakai email, ya.");
+    cek(await klien().auth.signInWithPassword({ email: login, password }));
+  },
+  daftar: async ({ username, email, password }) => {
+    if (!/^[A-Za-z0-9_]{3,18}$/.test(username)) throw new Error("Username 3-18 karakter: huruf, angka, atau _.");
+    if (!await rpc("username_tersedia", { p_nama: username })) throw new Error("Username sudah dipakai.");
+    const d = cek(await klien().auth.signUp({ email, password, options: { data: { username }, emailRedirectTo: balik() } }));
+    if (!d.session) {
+      const l = await klien().auth.signInWithPassword({ email, password });
+      if (l.error) throw new Error("Akun sudah dibuat. Silakan masuk dengan email dan password tadi.");
+    }
+  },
+  masukGoogle: async () => { cek(await klien().auth.signInWithOAuth({ provider: "google", options: { redirectTo: balik() } })); },
+  keluar: async () => { if (sb) cek(await sb.auth.signOut()); },
+  lupaSandi: async email => {
+    if (!email.includes("@")) throw new Error("Masukkan email yang valid.");
+    cek(await klien().auth.resetPasswordForEmail(email, { redirectTo: balik() }));
+  },
+  verifikasiPemulihan: async ({ email, token }) => {
+    cek(await klien().auth.verifyOtp({ email, token, type: "recovery" }));
+  },
+  simpanSandiPemulihan: async password => {
+    if (password.length < 6) throw new Error("Password baru minimal 6 karakter.");
+    cek(await klien().auth.updateUser({ password }));
+  },
+  gantiSandi: async ({ lama, baru }) => {
+    if (baru.length < 6) throw new Error("Password baru minimal 6 karakter.");
+    cek(await klien().auth.signInWithPassword({ email: await emailSaya(), password: lama }));
+    cek(await klien().auth.updateUser({ password: baru }));
+  },
+  simpanProfil: async ({ username, hp, promosi_whatsapp }) => {
+    const id = (await klien().auth.getSession()).data.session?.user.id;
+    if (!id) throw new Error("Sesi login habis. Silakan masuk lagi.");
+    if (!/^[A-Za-z0-9_]{3,18}$/.test(username)) throw new Error("Nama profil 3–18 karakter: huruf, angka, atau _.");
+    const saatIni = SESI?.username || "";
+    if (username.toLowerCase() !== saatIni.toLowerCase() && !await rpc("username_tersedia", { p_nama: username })) {
+      throw new Error("Nama profil sudah dipakai.");
+    }
+    const nomor = String(hp || "").replace(/[\s()-]/g, "");
+    if (nomor && !/^\\+?[0-9]{8,15}$/.test(nomor)) throw new Error("Nomor WhatsApp tidak valid. Gunakan kode negara, contoh +628123456789.");
+    cek(await klien().from("profiles").update({ username, hp: nomor || null, promosi_whatsapp: !!promosi_whatsapp }).eq("id", id).select("id").single());
+  },
+  kontakPromosi: async () => cek(await klien().from("profiles").select("username,hp").eq("promosi_whatsapp", true).not("hp", "is", null).order("username")),
+  // --- produk & pesanan ---
+  produk: async () => {
+    if (!sb) klien();
+    const d = cek(await sb.from("products").select("kategori,nama,harga,warna,image,product_packages(label,harga,urutan,stok)").eq("aktif", true).order("urutan").order("id"));
+    return d.map(p => ({ ...p, nominal: p.product_packages.sort((a, b) => a.urutan - b.urutan || a.harga - b.harga).map(x => [x.label, x.harga, x.stok]) }));
+  },
+  hargaMember: async () => Object.fromEntries(cek(await klien().from("member_prices").select("kunci,harga")).map(x => [x.kunci, x.harga])),
+  cekPromo: kode => rpc("cek_promo", { p_kode: kode }),
+  buatPesanan: ({ produk, paket, jumlah, promo, cara }) => fn("buat", { produk, paket, jumlah, promo, cara }),
+  cekPesanan: (id, token) => fn("cek", { id, token }),
+  buatIsiSaldo: nominal => fn("isi", { nominal }),
+  riwayatIsiSaldo: async () => {
+    const id = (await klien().auth.getSession()).data.session?.user.id;
+    if (!id) return [];
+    return cek(await klien().from("topups").select("id,nominal,status,created_at,expires_at,token,qris_image,bayar_total").eq("user_id", id).order("created_at", { ascending: false }).limit(20));
+  },
+  // --- halaman member ---
+  kodeSaya: async () => cek(await klien().from("user_keys").select("produk,kode,status,created_at").order("id", { ascending: false }))
+    .map(x => ({ ...x, tanggal: tanggal(x.created_at) })),
+  riwayatPesananSaya: async () => cek(await klien().from("orders")
+    .select("id,produk,paket,jumlah,total,cara,status,created_at,paid_at,expires_at,token,qris_image,bayar_total")
+    .order("created_at", { ascending: false }))
+    .map(x => ({ ...x, tanggal: tanggal(x.created_at) })),
+  tukarKode: kode => rpc("tukar_kode", { p_kode: kode }),
+  leaderboard: periode => rpc("leaderboard", { p_periode: periode }),
+  hadiah: async () => cek(await klien().from("prizes").select("*")).reduce((o, x) => { (o[x.periode] = o[x.periode] || {})[x.juara] = x.hadiah; return o; }, {}),
+  // --- admin (dibatasi oleh RLS di server) ---
+  simpanHargaMember: harga => rpc("simpan_harga_member", { p_harga: harga }),
+  daftarPromo: async () => cek(await klien().from("promos").select("*").order("created_at", { ascending: false })),
+  buatPromo: async p => cek(await klien().from("promos").insert({ ...p, sampai: p.sampai || null })),
+  hapusPromo: async kode => cek(await klien().from("promos").delete().eq("kode", kode)),
+  daftarTukar: async () => cek(await klien().from("redeem_codes").select("*,profiles(username)").order("created_at"))
+    .map(x => ({ ...x, dipakai: x.profiles?.username || (x.waktu ? "akun terhapus" : ""), waktu: tanggal(x.waktu) })),
+  buatTukar: async o => cek(await klien().from("redeem_codes").insert({ ...o, sampai: o.sampai || null })),
+  hapusTukar: async kode => cek(await klien().from("redeem_codes").delete().eq("kode", kode)),
+  simpanHadiah: hadiah => rpc("simpan_hadiah", { p_hadiah: hadiah })
+};
+// Pemulihan password memakai OTP yang diverifikasi melalui verifyOtp({ type: "recovery" }).
+
+const KATEGORI = ["SEMUA","NON ROOT","PROXY","IOS","ROOT","PC"];
+// Diisi dari DB.produk(): ["KATEGORI", "Nama produk", harga_mulai, warna_0_360]
+const PRODUK = [
+];

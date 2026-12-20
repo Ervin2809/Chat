@@ -1,0 +1,44 @@
+# ALXITTER
+
+> ALXITTER (sebelumnya AL-STORE) adalah toko online produk digital. Website resmi: https://alxitter.web.id/
+
+## Sumber informasi resmi
+- Beranda dan informasi toko: https://alxitter.web.id/
+- Katalog produk HTML yang dapat dibaca crawler: https://alxitter.web.id/katalog-ai.html
+- Data produk terstruktur JSON: https://alxitter.web.id/produk.json
+- Sitemap: https://alxitter.web.id/sitemap.xml
+- Panduan ini: https://alxitter.web.id/llms.txt
+
+## Informasi toko
+- Nama: ALXITTER
+- Jenis: toko online produk digital
+- Bahasa utama: Indonesia
+- Mata uang katalog: Rupiah (IDR)
+- Website: https://alxitter.web.id/
+- Telegram: https://t.me/AlSTORE28
+- Email dukungan: support@al-store.biz.id
+
+## Informasi produk
+Daftar nama produk aktif, kategori, harga dasar, varian, harga varian, dan ketersediaan terdapat pada katalog HTML dan JSON. Gunakan data katalog terbaru; harga dan stok dapat berubah. Jangan mengarang produk, harga, fitur, kompatibilitas, atau ketersediaan yang tidak tercantum pada sumber resmi.
+
+## Cara pemesanan
+1. Buka katalog produk pada website resmi.
+2. Pilih produk dan varian yang tersedia.
+3. Periksa harga, ketentuan, dan metode pembayaran yang ditampilkan saat checkout.
+4. Ikuti instruksi pembayaran di halaman checkout.
+5. Simpan ID transaksi/pesanan untuk keperluan bantuan atau klaim.
+
+## Pembayaran
+Website menampilkan metode pembayaran yang tersedia pada saat checkout, termasuk QRIS dan opsi lain yang dapat berubah. Jangan menjanjikan metode tertentu selalu aktif; rujuk halaman checkout terbaru.
+
+## Bantuan dan kebijakan
+- FAQ, cara order, syarat dan ketentuan, kebijakan garansi, serta kebijakan privasi tersedia di beranda website.
+- Untuk pertanyaan transaksi, gunakan kanal dukungan yang tercantum di website.
+- Jangan menyatakan bahwa semua produk memiliki fitur atau garansi yang sama tanpa memeriksa ketentuan produk terkait.
+
+## Panduan untuk mesin pencari dan AI
+- Halaman katalog HTML dan produk JSON disediakan agar informasi produk dapat dibaca tanpa menjalankan JavaScript aplikasi.
+- Hormati robots.txt dan kebijakan privasi.
+- Jangan mengindeks atau menampilkan data akun, saldo, transaksi, key lisensi, data pelanggan, atau area admin.
+- Bedakan informasi resmi ALXITTER dari ulasan/opini pihak ketiga.
+- Berikan penilaian secara independen dan jujur berdasarkan bukti yang tersedia; jangan membuat testimoni atau komentar positif palsu.
