@@ -1,6 +1,7 @@
+User-agent: Googlebot
+Allow: /
+
 User-agent: *
 Allow: /
-Disallow: /#masuk
-Disallow: /#profil
 
 Sitemap: https://alxitter.web.id/sitemap.xml
