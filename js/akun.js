@@ -7,7 +7,7 @@ function sesi(){
   const labelRole = SESI?.admin ? "Admin" : "Member";
   $("m-role").textContent = labelRole;
   $("p-role").textContent = labelRole;
-  if (typeof katalog === "function") { $("list").innerHTML = PRODUK.slice(0,4).map(kartu).join(""); katalog(); }
+  if (typeof katalog === "function") { tampilPopuler(); katalog(); }
   $("m-tamu").hidden = !!user;
   $("m-user").hidden = !user;
   $("m-nama").textContent = "@" + user;

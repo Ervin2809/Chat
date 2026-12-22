@@ -2,7 +2,7 @@
 const kosong = n => !!NOMINAL[n]?.length && NOMINAL[n].every(x => !ada(x[2]));
 const statusProduk = n => { const p = NOMINAL[n] || []; if (p.some(x => ada(x[2]))) return ""; return p.some(x => x[2] < 0) ? "MAINTENANCE" : "HABIS"; };
 const kartu = ([k,n,h,hue,img]) => { const status = statusProduk(n); return `<article class="card prod${status ? " off" : ""}" data-open="${PRODUK.findIndex(p => p[1] === n)}" style="--h:${hue};cursor:pointer"><div class="thumb">${n.split(" ").slice(0,2).map(w=>w[0]).join("")}${gambar(img)}${status ? `<em class="label-off">${status}</em>` : ""}</div><small class="mono">${k}</small><b>${n}</b>${DISKON_RES ? `<i class="label-res">Diskon ${DISKON_RES}%</i>` : ""}<div class="row"><span class="g">${rp(daftarHarga(n,h)[0][1])}</span><button class="go" aria-label="Lihat ${n}">→</button></div></article>`; };
-const POPULER = ["DRIP WIRE ANDROID+IOS","REZZX MODS ANDROID+IOS","SILENT CHEATS ROOT","ANGRY MOD ROOT"];
+const POPULER = ["DRIP WIRE ANDROID+IOS","REZZX MODS ANDROID+IOS","FLUORITE LICENSE IOS IPA","ANGRY MOD ROOT"];
 const urutProduk = (a,b) => Number(!!statusProduk(a[1])) - Number(!!statusProduk(b[1]));
 function tampilPopuler(){ const pilihan = POPULER.map(n => PRODUK.find(p => p[1] === n)).filter(Boolean); $("list").innerHTML = pilihan.map(kartu).join("") || "<p>Produk segera hadir.</p>"; }
 tampilPopuler();
