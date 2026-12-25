@@ -34,3 +34,14 @@ h1{font-size:clamp(30px,7.6vw,58px);letter-spacing:-.02em;margin:30px 0 16px;lin
 .xmas-left{top:10px;left:12px;transform:rotate(-18deg)}.xmas-right{right:12px;bottom:10px;transform:rotate(165deg)}
 .xmas-snow{position:absolute;color:#dce2e5;font-size:clamp(28px,5vw,48px);opacity:.7}.snow-a{left:8%;bottom:18%}.snow-b{right:9%;top:16%;font-size:28px}
 @media(max-width:480px){.xmas-banner{min-height:190px;padding:25px 12px;border-radius:14px}.xmas-banner .xmas-hat{right:-.55em}.xmas-left{left:-5px;top:5px}.xmas-right{right:-5px;bottom:5px}.xmas-banner p{max-width:260px}.xmas-date{font-size:9px}}
+
+/* Slider banner */
+.bslider{margin:16px 0 8px}
+.btrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:18px;scrollbar-width:none}
+.btrack::-webkit-scrollbar{display:none}
+.bslide{flex:0 0 100%;scroll-snap-align:start}
+.bslide img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.bdots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.bdots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:#cfd4da;cursor:pointer;transition:width .2s}
+.bdots button[aria-current="true"]{width:22px;background:#16a34a}
+@media(max-width:480px){.btrack{border-radius:12px}}
