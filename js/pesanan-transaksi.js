@@ -36,10 +36,11 @@
     try {
       const [isi, psn, tf] = await Promise.all([DB.riwayatIsiSaldo(), DB.riwayatPesananSaya(), DB.riwayatTransfer()]);
       const baris = [
-        ...isi.map(x => ({ t: x.created_at, judul: "Isi saldo", id: x.id, status: stat(x), nominal: Number(x.nominal) || 0, plus: true, info: "QRIS", qris: tombolQris(x, "Isi saldo") })),
+        ...isi.map(x => ({ t: x.created_at, judul: "Isi saldo", id: x.id, status: stat(x), nominal: Number(x.nominal) || 0, plus: true, info: x.metode === "Binance" ? "BINANCE " + Number(x.usd).toFixed(2) + " USDT" : "QRIS", qris: x.metode === "Binance" ? (x.status === "menunggu" ? '<button class="r-btn p" data-binance="' + esc(x.id) + '" style="margin-top:10px;padding:10px">Lanjut / verifikasi Binance</button>' : "") : tombolQris(x, "Isi saldo") })),
         ...psn.filter(x => ["dibayar","lunas","diproses","gagal","menunggu"].includes(x.status)).map(x => ({ t: x.paid_at || x.created_at, judul: "Bayar " + (x.produk || "pesanan"), id: x.id, status: stat(x), nominal: Number(x.total) || 0, plus: false, info: String(x.cara || "").toUpperCase(), qris: tombolQris(x, (x.produk || "Produk") + (x.paket ? " - " + x.paket : "")) })),
         ...tf.map(x => ({ t: x.created_at, judul: x.is_sender ? "Transfer keluar" : "Transfer masuk", id: x.id, status: "lunas", nominal: Number(x.amount) || 0, plus: !x.is_sender, info: x.is_sender ? "Ke " + x.target_app : "Dari " + x.source_app, qris: "" }))
       ].sort((a, b) => new Date(b.t) - new Date(a.t));
+      el.onclick = e => { const b = e.target.closest("[data-binance]"); const x = b && isi.find(y => y.id === b.dataset.binance); if (x) bukaBinance(x); };
       el.innerHTML = baris.length ? baris.map(x =>
         '<div class="c-item"><div class="c-top"><b>' + esc(x.judul) + '</b>' + pill(x.status) + '</div>' +
         '<div class="c-order-detail"><span>' + esc(x.info) + '</span><b class="' + (x.plus ? 'c-plus' : 'c-min') + '">' + (x.plus ? '+' : '-') + rp(x.nominal) + '</b></div>' +

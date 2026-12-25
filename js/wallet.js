@@ -29,7 +29,31 @@
   }
   $("w-in").oninput = hitung;
   $("w-pre").onclick = e => { const b = e.target.closest("[data-n]"); if (b) { $("w-in").value = b.dataset.n; hitung(); } };
-  let metode = "QRIS", bnNominal = 0;
+  let metode = "QRIS", bnNominal = 0, jamBinance;
+  // Tampilkan layar Binance untuk transaksi yang sudah tercatat (baru atau dilanjutkan dari riwayat).
+  function bukaBinance(t){
+    bnNominal = Number(t.usd);
+    const batas = Date.parse(t.expires_at);
+    $("bn-txid").value = $("bn-err").textContent = "";
+    $("bn-total").textContent = usd(bnNominal);
+    $("bn-id").textContent = BINANCE_ID;
+    $("bn-trx").textContent = t.id;
+    if (BINANCE_QR) $("bn-qr").src = BINANCE_QR;
+    $("bn-qr").hidden = !BINANCE_QR;
+    ["bn-salin", "bn-salin-trx"].forEach(i => { $(i).textContent = "Salin"; $(i).classList.remove("ok"); });
+    $("bn-wa").style.display = "none";
+    if (WA) $("bn-wa").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(`Halo ALXITTER, saya sudah isi saldo ${usd(bnNominal)} via Binance. Username: ${userNow()}. ID TRX: ${t.id}. Ini buktinya:`);
+    const detik = () => {
+      const sisa = Math.max(0, Math.ceil((batas - Date.now()) / 1000));
+      $("bn-waktu").textContent = sisa ? String(Math.floor(sisa / 60)).padStart(2, "0") + ":" + String(sisa % 60).padStart(2, "0") : "Waktu habis";
+      $("bn-habis").hidden = !!sisa;
+      if (!sisa) clearInterval(jamBinance);
+    };
+    clearInterval(jamBinance); jamBinance = setInterval(detik, 1000); detik();
+    if (!$("binance").open) $("binance").showModal();
+  }
+  window.bukaBinance = bukaBinance;
+  $("binance").addEventListener("close", () => clearInterval(jamBinance));
   document.querySelectorAll(".w-met").forEach(m => m.onclick = () => {
     if (metode !== m.dataset.m) pakaiAturan(m.dataset.m);
     metode = m.dataset.m;
@@ -61,15 +85,17 @@
   $("bn-salin-trx").onclick = () => salin($("bn-salin-trx"), "bn-trx");
   $("bn-tutup").onclick = () => $("binance").close();
   addEventListener("hashchange", () => $("binance").close());
-  const STATUS_ISI = { menunggu: ["Menunggu pembayaran", "#f0b90b"], lunas: ["Berhasil", "#2ee59d"], batal: ["Dibatalkan", "#8e6da8"], tinjau: ["Dicek admin", "#ff8a8a"] };
+  const STATUS_ISI = { menunggu: ["Menunggu pembayaran", "#f0b90b"], lunas: ["Berhasil", "#2ee59d"], kedaluwarsa: ["Kedaluwarsa", "#ff8a8a"], batal: ["Dibatalkan", "#8e6da8"], tinjau: ["Dicek admin", "#ff8a8a"] };
   async function riwayatIsi(){
     const el = $("w-riwayat");
     if (curHash() !== "#wallet" || !userNow()) return;
     try {
       const d = await DB.riwayatIsiSaldo();
       if (!d.length) { el.innerHTML = '<div class="r-empty"><b>Belum ada riwayat</b>Isi saldo pertamamu akan muncul di sini.</div>'; return; }
-      el.innerHTML = d.map(x => { const [t, w] = STATUS_ISI[x.status] || [x.status, "#8e6da8"];
-        return `<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #492366;font-size:13px"><div><b>${rp(x.nominal)}</b><div style="font-size:11px;color:#8e6da8">${esc(tanggal(x.created_at))} &middot; ${esc(x.id)}</div></div><span style="color:${w};font-weight:600;text-align:right">${esc(t)}</span></div>`; }).join("");
+      el.onclick = e => { const b = e.target.closest("[data-binance]"); const x = b && d.find(y => y.id === b.dataset.binance); if (x) bukaBinance(x); };
+      el.innerHTML = d.map(x => { const lewat = x.status === "menunggu" && x.expires_at && Date.parse(x.expires_at) < Date.now();
+        const [t, w] = STATUS_ISI[lewat ? "kedaluwarsa" : x.status] || [x.status, "#8e6da8"];
+        return `<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #492366;font-size:13px"><div><b>${rp(x.nominal)}</b><div style="font-size:11px;color:#8e6da8">${esc(tanggal(x.created_at))} &middot; ${esc(x.id)} &middot; ${x.metode === "Binance" ? usd(Number(x.usd)) + " Binance" : "QRIS"}</div>${x.metode === "Binance" && x.status === "menunggu" ? `<button class="r-btn p" data-binance="${esc(x.id)}" style="margin-top:6px;padding:6px 10px">${lewat ? "Sudah transfer? Verifikasi" : "Lanjut bayar"}</button>` : ""}</div><span style="color:${w};font-weight:600;text-align:right">${esc(t)}</span></div>`; }).join("");
     } catch (e) { console.error(e); }
   }
   addEventListener("hashchange", riwayatIsi);
@@ -88,17 +114,8 @@
     if (metode === "Binance" && !BINANCE_ID) { dialog("Belum tersedia", "ID Binance Pay belum dikonfigurasi."); return; }
     if (metode === "Binance" && !userNow()) { dialog("Masuk dulu", "Masuk ke akunmu untuk isi saldo lewat Binance."); return; }
     if (metode === "Binance") {
-      const trx = idTrx();
-      bnNominal = n;
-      $("bn-txid").value = $("bn-err").textContent = "";
-      $("bn-total").textContent = usd(n);
-      $("bn-id").textContent = BINANCE_ID || "Belum diisi";
-      $("bn-trx").textContent = trx;
-      $("bn-salin").hidden = !BINANCE_ID;
-      ["bn-salin", "bn-salin-trx"].forEach(i => { $(i).textContent = "Salin"; $(i).classList.remove("ok"); });
-      $("bn-wa").style.display = "none";
-      if (WA) $("bn-wa").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(`Halo ALXITTER, saya sudah isi saldo ${usd(n)} via Binance. Username: ${userNow()}. ID TRX: ${trx}. Ini buktinya:`);
-      $("binance").showModal();
+      const tombol = $("w-go"); tombol.disabled = true; tombol.classList.add("memuat");
+      DB.buatIsiBinance(n).then(t => { bukaBinance(t); riwayatIsi(); }).catch(e => dialog("Gagal", e.message)).finally(() => { tombol.disabled = false; tombol.classList.remove("memuat"); });
       return;
     }
     dialog("Belum tersedia", "Metode ini belum tersedia untuk isi saldo.");
