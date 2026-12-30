@@ -8,7 +8,17 @@
   let activeFilter = "all";
   let cachedItems = [];
   if (!menu || !page || !form || !list) return;
-  menu.addEventListener("click", () => { document.body.classList.remove("buka"); goto("broadcast"); muatBroadcast(); });
+  // Prioritaskan navigasi Broadcast agar handler menu umum tidak mengembalikan rute ke Home.
+  menu.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    document.body.classList.remove("buka");
+    const drawer = document.getElementById("menu");
+    if (drawer) drawer.style.visibility = "";
+    goto("broadcast");
+    requestAnimationFrame(() => muatBroadcast());
+  }, true);
   const amanUrl = value => { if (!value) return ""; try { const u = new URL(value); return ["http:", "https:"].includes(u.protocol) ? u.href : ""; } catch { return ""; } };
   const tanggal = value => value ? new Date(value).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "";
   const elemen = (tag, cls, value) => { const el = document.createElement(tag); if (cls) el.className = cls; if (value !== undefined) el.textContent = value; return el; };
