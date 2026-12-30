@@ -43,7 +43,7 @@
     <div id="m-user" hidden>
       <div class="profil"><span class="avatar" id="avatar"></span><div><b id="m-nama"></b><small id="m-role">Member</small></div></div>    </div>
   </div>
-  <button class="mi" data-soon="Riwayat Broadcast belum tersedia."><svg viewBox="0 0 24 24"><path d="M3 10v4h4l10 5V5L7 10zM20 9v6"/></svg>Riwayat Broadcast</button><button class="mi" data-soon="Pasang Aplikasi belum tersedia."><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Pasang Aplikasi</button><button class="mi" data-go="leaderboard"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 14v5M8 20h8"/></svg>Leaderboard</button>
+  <button class="mi" id="m-latar-bg" type="button">🎨 Latar Belakang Produk</button>\n  <button class="mi" data-soon="Riwayat Broadcast belum tersedia."><svg viewBox="0 0 24 24"><path d="M3 10v4h4l10 5V5L7 10zM20 9v6"/></svg>Riwayat Broadcast</button><button class="mi" data-soon="Pasang Aplikasi belum tersedia."><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Pasang Aplikasi</button><button class="mi" data-go="leaderboard"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 14v5M8 20h8"/></svg>Leaderboard</button>
 </aside>
 <div class="info" id="top"><div class="wrap"><span class="tag">INFO</span><span>Selamat datang di ALXITTER — proses otomatis 24/7, langsung gas!</span></div></div>
 
@@ -490,7 +490,7 @@
     <a class="btn" id="bn-wa" target="_blank" rel="noopener">Ada kendala? Hubungi admin</a>
   </div>
 </dialog>
-<dialog id="dlg"><h3 id="dt"></h3><p id="dp"></p><a class="btn p" id="dl" target="_blank" rel="noopener">Buka WhatsApp</a><button class="btn" id="dx">Tutup</button></dialog>
+<dialog id="dlg-latar-bg"><h3>Latar Belakang Produk</h3><p>Pilih Foto atau Video dari file yang tersedia di repo Al atau Chat. Pilihan hanya berlaku untuk akun/perangkat ini.</p><div class="bg-opsi"><button type="button" id="bg-foto">Foto</button><button type="button" id="bg-video">Video</button></div><section id="bg-video-kategori" hidden><p>Kategori video</p><div class="bg-opsi"><button type="button" data-bg-video="donghua">Donghua</button><button type="button" data-bg-video="alam">Alam Asli</button><button type="button" data-bg-video="anime">Anime</button></div></section><div id="bg-media-list" class="bg-media-list"></div><p id="bg-status" role="status"></p><button class="btn" type="button" id="bg-tutup">Tutup</button></dialog><video id="product-bg-video" muted loop playsinline preload="metadata" aria-hidden="true"></video>\n<dialog id="dlg"><h3 id="dt"></h3><p id="dp"></p><a class="btn p" id="dl" target="_blank" rel="noopener">Buka WhatsApp</a><button class="btn" id="dx">Tutup</button></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="/js/konfigurasi.js?v=20261225-qr"></script>
@@ -510,7 +510,7 @@
 <script src="/js/tautan.js"></script>
 <script src="/js/kode-saya.js"></script>
 <script src="/js/pesanan-transaksi.js?v=20261225-binance"></script>
-<script src="/js/brand-domain.js?v=2"></script>
+<script src="/js/brand-domain.js?v=2"></script>\n<script src="/js/latar-belakang.js?v=20261230-auto2"></script>
 <script src="/js/banner.js?v=20261225" defer></script>
 <script src="/js/i18n.js?v=20261225-lang1"></script>
 </body>
