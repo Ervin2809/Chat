@@ -8,7 +8,20 @@
   let activeFilter = "all";
   let cachedItems = [];
   if (!menu || !page || !form || !list) return;
-  // Prioritaskan navigasi Broadcast agar handler menu umum tidak mengembalikan rute ke Home.
+  // Tangkap dari document capture: handler ancestor pada drawer tidak boleh mengalihkan ke Home.
+  document.addEventListener("click", event => {
+    const trigger = event.target instanceof Element ? event.target.closest("#m-broadcast") : null;
+    if (!trigger) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    document.body.classList.remove("buka");
+    const drawer = document.getElementById("menu");
+    if (drawer) drawer.style.visibility = "";
+    goto("broadcast");
+    requestAnimationFrame(() => muatBroadcast());
+  }, true);
+
   menu.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
